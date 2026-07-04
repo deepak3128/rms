@@ -2,115 +2,63 @@
 
 import { useEffect, useState, useCallback } from "react"
 import { api } from "@/lib/api"
-import type { Table, MenuCategory, MenuItem } from "@/types"
+import type { Order } from "@/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogDescription,
-} from "@/components/ui/dialog"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Separator } from "@/components/ui/separator"
-import { useOrderStore } from "@/store/order-store"
-import { Plus, Minus, UtensilsCrossed, Loader2, ShoppingCart, Send } from "lucide-react"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { formatDate, formatCurrency } from "@/lib/utils"
+import { Bell, CheckCircle2, Clock3, Loader2, RefreshCcw, Search, Sparkles, XCircle } from "lucide-react"
 import { toast } from "sonner"
 
-const statusStyles: Record<string, string> = {
-  available: "border-green-200 bg-green-50 hover:bg-green-100 dark:border-green-900 dark:bg-green-950/50",
-  occupied: "border-red-200 bg-red-50 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/50",
-  reserved: "border-yellow-200 bg-yellow-50 hover:bg-yellow-100 dark:border-yellow-900 dark:bg-yellow-950/50",
-  cleaning: "border-blue-200 bg-blue-50 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/50",
+const statusPills: Record<string, string> = {
+  pending: "border-amber-200 bg-amber-50 text-amber-700",
+  preparing: "border-orange-200 bg-orange-50 text-orange-700",
+  ready: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  served: "border-slate-200 bg-slate-50 text-slate-700",
+  billed: "border-blue-200 bg-blue-50 text-blue-700",
+  cancelled: "border-rose-200 bg-rose-50 text-rose-700",
 }
 
 const statusLabels: Record<string, string> = {
-  available: "Available",
-  occupied: "Occupied",
-  reserved: "Reserved",
-  cleaning: "Cleaning",
+  all: "All orders",
+  pending: "Pending",
+  preparing: "Preparing",
+  ready: "Ready",
+  served: "Served",
+  billed: "Billed",
+  cancelled: "Cancelled",
 }
 
 export default function WaiterPage() {
-  const [tables, setTables] = useState<Table[]>([])
-  const [categories, setCategories] = useState<MenuCategory[]>([])
-  const [menuItems, setMenuItems] = useState<MenuItem[]>([])
+  const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
-  const [activeTab, setActiveTab] = useState("")
-
-  const {
-    selectedTableId,
-    cart,
-    isOrderModalOpen,
-    openOrderModal,
-    closeOrderModal,
-    addToCart,
-    removeFromCart,
-    updateQuantity,
-    clearCart,
-  } = useOrderStore()
+  const [activeStatus, setActiveStatus] = useState("all")
+  const [query, setQuery] = useState("")
 
   const fetchData = useCallback(async () => {
     try {
-      const [tablesData, cats, items] = await Promise.all([
-        api.get<Table[]>("/tables"),
-        api.get<MenuCategory[]>("/menu/categories"),
-        api.get<MenuItem[]>("/menu/items"),
-      ])
-      setTables(tablesData)
-      setCategories(cats)
-      setMenuItems(items)
-      if (cats.length > 0 && !activeTab) setActiveTab(cats[0].id)
+      const data = await api.get<Order[]>("/orders")
+      setOrders(data)
     } catch (e) {
       console.error("Failed to load data", e)
     } finally {
       setLoading(false)
     }
-  }, [activeTab])
+  }, [])
 
   useEffect(() => {
-    fetchData()
-    const interval = setInterval(fetchData, 10000)
-    return () => clearInterval(interval)
-  }, [fetchData])
-
-  const selectedTable = tables.find((t) => t.id === selectedTableId)
-
-  async function handlePlaceOrder() {
-    if (!selectedTableId || cart.length === 0) return
-    setSubmitting(true)
-    try {
-      await api.post("/orders", {
-        tableId: selectedTableId,
-        items: cart.map((i) => ({
-          menuItemId: i.menuItemId,
-          name: i.name,
-          variant: i.variant,
-          quantity: i.quantity,
-          unitPrice: i.unitPrice,
-          specialInstructions: i.specialInstructions,
-        })),
-      })
-      toast.success("Order placed successfully")
-      clearCart()
-      closeOrderModal()
-      fetchData()
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to place order")
-    } finally {
-      setSubmitting(false)
+    const initialLoad = window.setTimeout(() => {
+      void fetchData()
+    }, 0)
+    const interval = setInterval(fetchData, 15000)
+    return () => {
+      window.clearTimeout(initialLoad)
+      clearInterval(interval)
     }
-  }
-
-  const filtered = (categoryId: string) =>
-    menuItems.filter((i) => i.categoryId === categoryId && i.isAvailable)
+  }, [fetchData])
 
   if (loading) {
     return (
@@ -120,160 +68,218 @@ export default function WaiterPage() {
     )
   }
 
+  const filteredOrders = orders.filter((order) => {
+    const matchesStatus = activeStatus === "all" || order.status === activeStatus
+    const search = query.trim().toLowerCase()
+    const matchesQuery =
+      search.length === 0 ||
+      `#${order.orderNumber}`.toLowerCase().includes(search) ||
+      String(order.tableNumber).includes(search) ||
+      order.waiterName.toLowerCase().includes(search) ||
+      order.items.some((item) => item.name.toLowerCase().includes(search))
+
+    return matchesStatus && matchesQuery
+  })
+
+  async function updateOrderStatus(orderId: string, status: Order["status"]) {
+    setSubmitting(true)
+    try {
+      await api.patch<Order>(`/orders/${orderId}`, { status })
+      toast.success(`Order marked ${status}`)
+      fetchData()
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to update order")
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const topPicks = filteredOrders.slice(0, 8)
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6 lg:space-y-8">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Floor Layout</h1>
-          <p className="text-sm text-muted-foreground">Tap a table to take an order</p>
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+            <Sparkles className="h-3.5 w-3.5" />
+            Live order board
+          </div>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">Order List</h1>
+          <p className="text-sm text-muted-foreground">Track tickets, filter by status, and push orders through the line.</p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="hidden h-11 items-center gap-2 rounded-full border border-slate-200 bg-white/85 px-4 shadow-sm sm:flex">
+            <Search className="h-4 w-4 text-muted-foreground" />
+            <Input
+              className="h-auto border-0 bg-transparent p-0 shadow-none focus-visible:ring-0"
+              placeholder="Search orders, tables, items"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          <Button variant="outline" size="icon" className="h-11 w-11 rounded-full bg-white/85" onClick={fetchData}>
+            <RefreshCcw className="h-4 w-4" />
+          </Button>
+          <Button variant="outline" size="icon" className="h-11 w-11 rounded-full bg-white/85">
+            <Bell className="h-4 w-4" />
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-        {tables.map((table) => (
-          <Card
-            key={table.id}
-            className={`cursor-pointer transition-colors ${statusStyles[table.status]}`}
-            onClick={() => openOrderModal(table.id)}
-          >
-            <CardHeader className="p-4 pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-lg">{table.name}</CardTitle>
-                <UtensilsCrossed className="h-4 w-4 text-muted-foreground" />
-              </div>
-            </CardHeader>
-            <CardContent className="p-4 pt-0">
-              <Badge variant="outline" className="text-xs">
-                {statusLabels[table.status]}
-              </Badge>
-              <p className="mt-1 text-xs text-muted-foreground">Cap: {table.capacity}</p>
-            </CardContent>
-          </Card>
-        ))}
+      <div className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(statusLabels) as Array<keyof typeof statusLabels>).map((status) => {
+            const active = activeStatus === status
+            return (
+              <button
+                key={status}
+                onClick={() => setActiveStatus(status)}
+                className={`rounded-full border px-4 py-2 text-sm font-medium transition-all ${
+                  active
+                    ? "border-slate-950 bg-slate-950 text-white shadow-lg shadow-slate-900/10"
+                    : "border-slate-200 bg-white/85 text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                {statusLabels[status]}
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {topPicks.map((order) => (
+            <button
+              key={order.id}
+              onClick={() => setQuery(`#${order.orderNumber}`)}
+              className={`shrink-0 rounded-xl border px-4 py-2 text-sm font-medium transition-all ${statusPills[order.status]} bg-white/85`}
+            >
+              #{order.orderNumber}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <Dialog open={isOrderModalOpen} onOpenChange={(open) => !open && closeOrderModal()}>
-        <DialogContent className="max-w-3xl max-h-[85vh]">
-          <DialogHeader>
-            <DialogTitle>{selectedTable?.name || "New Order"}</DialogTitle>
-            <DialogDescription>
-              Select items to add to the order
-            </DialogDescription>
-          </DialogHeader>
+      {filteredOrders.length === 0 ? (
+        <div className="flex min-h-80 items-center justify-center rounded-[28px] border border-dashed border-slate-200 bg-white/70 text-sm text-muted-foreground">
+          No orders match the current filters.
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {filteredOrders.map((order) => {
+            const primaryItem = order.items[0]
+            const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0)
+            const initials = order.waiterName
+              .split(" ")
+              .map((part) => part[0])
+              .join("")
+              .toUpperCase()
+              .slice(0, 2)
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div>
-              <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="w-full flex-wrap h-auto">
-                  {categories.map((cat) => (
-                    <TabsTrigger key={cat.id} value={cat.id} className="text-xs">
-                      {cat.name}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-                {categories.map((cat) => (
-                  <TabsContent key={cat.id} value={cat.id}>
-                    <ScrollArea className="h-72 pr-4">
-                      <div className="space-y-2">
-                        {filtered(cat.id).map((item) => (
-                          <Card
-                            key={item.id}
-                            className="cursor-pointer hover:bg-accent transition-colors"
-                            onClick={() =>
-                              addToCart({
-                                menuItemId: item.id,
-                                name: item.name,
-                                quantity: 1,
-                                unitPrice: item.price,
-                              })
-                            }
-                          >
-                            <CardContent className="p-3 flex items-center justify-between">
-                              <div>
-                                <p className="font-medium text-sm">{item.name}</p>
-                                <p className="text-xs text-muted-foreground">
-                                  ₹{item.price}
-                                </p>
-                              </div>
-                              <Button size="icon" variant="ghost" className="h-7 w-7">
-                                <Plus className="h-4 w-4" />
-                              </Button>
-                            </CardContent>
-                          </Card>
-                        ))}
-                      </div>
-                    </ScrollArea>
-                  </TabsContent>
-                ))}
-              </Tabs>
-            </div>
+            return (
+              <Card key={order.id} className="overflow-hidden border-white/70 bg-white/90 shadow-[0_18px_40px_rgba(15,23,42,0.08)]">
+                <CardHeader className="pb-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <CardTitle className="text-lg">Order #{order.orderNumber}</CardTitle>
+                      <p className="mt-1 text-xs text-muted-foreground">{formatDate(order.createdAt)}</p>
+                    </div>
+                    <Avatar className="h-11 w-11 ring-2 ring-white shadow-sm">
+                      <AvatarFallback className="bg-amber-100 text-amber-700">{initials}</AvatarFallback>
+                    </Avatar>
+                  </div>
+                </CardHeader>
 
-            <div className="border rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-3">
-                <ShoppingCart className="h-4 w-4" />
-                <h3 className="font-semibold text-sm">Cart ({cart.length})</h3>
-              </div>
-              <ScrollArea className="h-64">
-                {cart.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-8">
-                    Tap items from the menu to add
-                  </p>
-                ) : (
-                  <div className="space-y-2">
-                    {cart.map((item, idx) => (
-                      <div key={idx} className="flex items-center justify-between rounded-md bg-muted/50 p-2">
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate">{item.name}</p>
-                          <p className="text-xs text-muted-foreground">₹{item.unitPrice} each</p>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3">
+                    <div>
+                      <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Table</div>
+                      <div className="text-sm font-semibold text-slate-950">{order.tableNumber}</div>
+                    </div>
+                    <Badge variant="outline" className={`rounded-full border px-3 py-1 capitalize ${statusPills[order.status]}`}>
+                      {order.status}
+                    </Badge>
+                  </div>
+
+                  <div className="space-y-3">
+                    {order.items.slice(0, 2).map((item) => (
+                      <div key={`${order.id}-${item.menuItemId}-${item.name}`} className="flex items-center gap-3 rounded-2xl border border-slate-100 px-3 py-3">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-100 to-amber-50 text-xs font-semibold text-orange-700">
+                          {item.name
+                            .split(" ")
+                            .map((part) => part[0])
+                            .join("")
+                            .slice(0, 2)
+                            .toUpperCase()}
                         </div>
-                        <div className="flex items-center gap-1 ml-2">
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="h-6 w-6"
-                            onClick={() => {
-                              if (item.quantity <= 1) removeFromCart(idx)
-                              else updateQuantity(idx, item.quantity - 1)
-                            }}
-                          >
-                            <Minus className="h-3 w-3" />
-                          </Button>
-                          <span className="w-6 text-center text-sm font-medium">{item.quantity}</span>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="h-6 w-6"
-                            onClick={() => updateQuantity(idx, item.quantity + 1)}
-                          >
-                            <Plus className="h-3 w-3" />
-                          </Button>
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-sm font-semibold text-slate-950">{item.name}</div>
+                          <div className="text-xs text-muted-foreground">Qty: {item.quantity}</div>
                         </div>
+                        <div className="text-right text-sm font-semibold">{formatCurrency(item.unitPrice * item.quantity)}</div>
                       </div>
                     ))}
                   </div>
-                )}
-              </ScrollArea>
-              <Separator className="my-3" />
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-sm font-medium">Total</span>
-                <span className="text-lg font-bold">₹{useOrderStore.getState().cartTotal()}</span>
-              </div>
-              <Button
-                className="w-full"
-                disabled={cart.length === 0 || submitting}
-                onClick={handlePlaceOrder}
-              >
-                {submitting ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Send className="mr-2 h-4 w-4" />
-                )}
-                Send to Kitchen
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+
+                  <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3 text-sm">
+                    <div>
+                      <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Summary</div>
+                      <div className="font-medium text-slate-950">{itemCount} items</div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Total</div>
+                      <div className="text-lg font-semibold text-slate-950">{formatCurrency(order.grandTotal)}</div>
+                    </div>
+                  </div>
+
+                  {primaryItem?.specialInstructions && (
+                    <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                      {primaryItem.specialInstructions}
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-2">
+                    {order.status === "pending" || order.status === "preparing" ? (
+                      <>
+                        <Button
+                          className="flex-1 rounded-2xl"
+                          onClick={() => updateOrderStatus(order.id, "preparing")}
+                          disabled={submitting}
+                        >
+                          <CheckCircle2 className="mr-2 h-4 w-4" />
+                          Accept
+                        </Button>
+                        <Button
+                          variant="outline"
+                          className="rounded-2xl"
+                          onClick={() => updateOrderStatus(order.id, "cancelled")}
+                          disabled={submitting}
+                        >
+                          <XCircle className="mr-2 h-4 w-4" />
+                          Reject
+                        </Button>
+                      </>
+                    ) : order.status === "ready" ? (
+                      <Button
+                        className="w-full rounded-2xl bg-emerald-600 text-white hover:bg-emerald-500"
+                        onClick={() => updateOrderStatus(order.id, "served")}
+                        disabled={submitting}
+                      >
+                        <Clock3 className="mr-2 h-4 w-4" />
+                        Mark Served
+                      </Button>
+                    ) : (
+                      <div className="flex w-full items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-muted-foreground">
+                        Order is {order.status}
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }
