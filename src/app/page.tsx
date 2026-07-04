@@ -5,6 +5,7 @@ import {
   Users, Clock, IndianRupee, LayoutDashboard, Smartphone,
   Printer, Wifi, ShieldCheck, ArrowUpRight, Sparkles,
 } from "lucide-react"
+import RolesOnboarding from "@/components/features/RolesOnboarding"
 
 const features = [
   {
@@ -136,41 +137,51 @@ export default function Home() {
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 via-transparent to-blue-500/5" />
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiMwMDAiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIvPjwvZz48L2c+PC9zdmc+')] opacity-40" />
-        <div className="mx-auto max-w-6xl px-4 py-24 sm:py-32 relative">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground mb-6">
-              <Sparkles className="h-3 w-3 text-primary" />
-              Built for Indian restaurants
+        <div className="mx-auto max-w-6xl px-4 py-24 sm:py-40 relative">
+          <div className="grid gap-12 lg:grid-cols-2 lg:gap-8 items-center">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-1.5 rounded-full border bg-orange-500/10 border-orange-200 dark:border-orange-900 px-3 py-1 text-xs font-medium text-orange-700 dark:text-orange-400 mb-6">
+                <Sparkles className="h-3 w-3" />
+                Built for Indian restaurants
+              </div>
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl leading-[1.1] mb-2">
+                Revolutionize Your Restaurant
+              </h1>
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl bg-gradient-to-r from-orange-600 to-orange-400 dark:from-orange-400 dark:to-orange-300 bg-clip-text text-transparent mb-6">
+                Simplify Operations
+              </h2>
+              <p className="mt-6 text-lg text-muted-foreground max-w-lg leading-relaxed">
+                With cutting-edge features like table management, inventory tracking, and customer reservations, it streamlines your operations for maximum efficiency. Whether you're handling orders, staff or analytics, RMS simplifies it all, allowing you to deliver top-notch service and boost your business growth.
+              </p>
+              <div className="mt-10 flex flex-wrap gap-4">
+                <Link
+                  href="/register"
+                  className="inline-flex h-12 items-center justify-center rounded-md bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 px-8 text-sm font-semibold text-white transition-all duration-300 shadow-lg shadow-orange-500/20 hover:shadow-orange-500/30"
+                >
+                  Get Started
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Link>
+                <a
+                  href="#features"
+                  className="inline-flex h-12 items-center justify-center rounded-md border-2 border-foreground/20 bg-background px-8 text-sm font-medium hover:bg-muted/50 transition-colors gap-2"
+                >
+                  <Smartphone className="h-4 w-4" />
+                  Request Demo
+                </a>
+              </div>
             </div>
-            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl leading-[1.05]">
-              Run your restaurant
-              <span className="text-primary block mt-1">from one screen.</span>
-            </h1>
-            <p className="mt-6 text-lg text-muted-foreground max-w-lg leading-relaxed">
-              Orders, kitchen display, GST billing, inventory, and QR menus — purpose-built
-              for small to medium restaurants across India.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/register"
-                className="inline-flex h-11 items-center justify-center rounded-md bg-foreground px-6 text-sm font-medium text-background hover:bg-foreground/90 transition-colors gap-2"
-              >
-                Start Free Trial
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <a
-                href="#features"
-                className="inline-flex h-11 items-center justify-center rounded-md border border-input bg-background px-6 text-sm font-medium hover:bg-accent transition-colors gap-2"
-              >
-                Explore Features
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
+            {/* Illustration placeholder */}
+            <div className="hidden lg:block relative h-96">
+              <div className="absolute inset-0 bg-gradient-to-br from-orange-200/20 to-blue-200/20 rounded-2xl backdrop-blur-sm border border-white/20" />
+              <div className="absolute inset-4 bg-gradient-to-br from-orange-100/30 to-blue-100/30 rounded-xl flex items-center justify-center text-muted-foreground/50">
+                <div className="text-center">
+                  <Smartphone className="h-16 w-16 mx-auto mb-4 opacity-20" />
+                  <p className="text-sm">Restaurant Management Dashboard</p>
+                </div>
+              </div>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">
-              No credit card required &middot; Set up in 2 minutes
-            </p>
           </div>
         </div>
       </section>
@@ -222,39 +233,8 @@ export default function Home() {
       </section>
 
       {/* Roles */}
-      <section id="roles" className="border-b py-20 sm:py-28">
-        <div className="mx-auto max-w-6xl px-4">
-          <div className="text-center mb-14">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Designed for every role</h2>
-            <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
-              Role-based dashboards so each team member sees exactly what they need — nothing more, nothing less.
-            </p>
-          </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {roles.map((r) => {
-              const Icon = r.icon
-              return (
-                <div
-                  key={r.role}
-                  className={`rounded-xl border-2 p-5 ${r.bg} ${r.border} hover:-translate-y-1 transition-transform duration-300`}
-                >
-                  <div className={`flex items-center gap-2 mb-4 ${r.color}`}>
-                    <Icon className="h-5 w-5" />
-                    <span className="font-bold text-lg">{r.role}</span>
-                  </div>
-                  <ul className="space-y-2.5">
-                    {r.items.map((item) => (
-                      <li key={item} className="flex items-start gap-2 text-sm">
-                        <CheckCircle2 className={`h-4 w-4 mt-0.5 shrink-0 ${r.color}`} />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )
-            })}
-          </div>
-        </div>
+      <section id="roles" className="border-b py-20 sm:py-28 bg-gradient-to-b from-blue-50/50 to-transparent dark:from-blue-950/10">
+        <RolesOnboarding />
       </section>
 
       {/* Payments */}
