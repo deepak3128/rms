@@ -107,81 +107,90 @@ export default function Home() {
   return (
     <div className="min-h-screen">
       {/* Nav */}
-      <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2 font-bold text-xl tracking-tight">
-            <Bolt className="h-5 w-5 text-primary" />
-            <span>RMS</span>
+      <header className="sticky top-0 z-50 bg-white dark:bg-slate-900">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2 font-bold text-2xl tracking-tight">
+            <div className="h-8 w-8 rounded-full bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center text-white text-sm font-bold">
+              m
+            </div>
+            <span className="hidden sm:inline">RMS</span>
           </div>
-          <nav className="hidden sm:flex items-center gap-6 text-sm text-muted-foreground">
-            <a href="#features" className="hover:text-foreground transition-colors">Features</a>
-            <a href="#roles" className="hover:text-foreground transition-colors">Roles</a>
-            <a href="#payments" className="hover:text-foreground transition-colors">Payments</a>
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600 dark:text-slate-300">
+            <a href="#features" className="hover:text-slate-900 dark:hover:text-white transition-colors">Features</a>
+            <a href="#solutions" className="hover:text-slate-900 dark:hover:text-white transition-colors">Solutions</a>
+            <a href="#pricing" className="hover:text-slate-900 dark:hover:text-white transition-colors">Pricing</a>
+            <a href="#resources" className="hover:text-slate-900 dark:hover:text-white transition-colors">Resources</a>
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <Link
               href="/login"
-              className="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent transition-colors"
+              className="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
             >
               Sign In
             </Link>
             <Link
               href="/register"
-              className="inline-flex h-9 items-center justify-center rounded-md bg-foreground px-4 text-sm font-medium text-background hover:bg-foreground/90 transition-colors"
+              className="inline-flex h-10 items-center justify-center rounded-full bg-gradient-to-r from-purple-600 to-purple-700 px-6 text-sm font-semibold text-white hover:from-purple-700 hover:to-purple-800 transition-all shadow-lg shadow-purple-600/20"
             >
-              Get Started
+              Sign Up
             </Link>
           </div>
         </div>
       </header>
 
       {/* Hero */}
-      <section className="relative overflow-hidden border-b">
-        <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 via-transparent to-blue-500/5" />
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiMwMDAiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIvPjwvZz48L2c+PC9zdmc+')] opacity-40" />
-        <div className="mx-auto max-w-6xl px-4 py-24 sm:py-40 relative">
-          <div className="grid gap-12 lg:grid-cols-2 lg:gap-8 items-center">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full border bg-orange-500/10 border-orange-200 dark:border-orange-900 px-3 py-1 text-xs font-medium text-orange-700 dark:text-orange-400 mb-6">
-                <Sparkles className="h-3 w-3" />
-                Built for Indian restaurants
-              </div>
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl leading-[1.1] mb-2">
-                Revolutionize Your Restaurant
-              </h1>
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl bg-gradient-to-r from-orange-600 to-orange-400 dark:from-orange-400 dark:to-orange-300 bg-clip-text text-transparent mb-6">
-                Simplify Operations
-              </h2>
-              <p className="mt-6 text-lg text-muted-foreground max-w-lg leading-relaxed">
-                With cutting-edge features like table management, inventory tracking, and customer reservations, it streamlines your operations for maximum efficiency. Whether you're handling orders, staff or analytics, RMS simplifies it all, allowing you to deliver top-notch service and boost your business growth.
-              </p>
-              <div className="mt-10 flex flex-wrap gap-4">
-                <Link
-                  href="/register"
-                  className="inline-flex h-12 items-center justify-center rounded-md bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 px-8 text-sm font-semibold text-white transition-all duration-300 shadow-lg shadow-orange-500/20 hover:shadow-orange-500/30"
-                >
-                  Get Started
-                  <ArrowRight className="h-4 w-4 ml-2" />
-                </Link>
-                <a
-                  href="#features"
-                  className="inline-flex h-12 items-center justify-center rounded-md border-2 border-foreground/20 bg-background px-8 text-sm font-medium hover:bg-muted/50 transition-colors gap-2"
-                >
-                  <Smartphone className="h-4 w-4" />
-                  Request Demo
-                </a>
-              </div>
+      <section className="relative overflow-hidden bg-gradient-to-b from-white to-slate-50 dark:from-slate-900 dark:to-slate-800">
+        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32 lg:px-8">
+          <div className="text-center">
+            <h1 className="text-5xl sm:text-6xl font-bold tracking-tight text-slate-900 dark:text-white mb-6">
+              Modern Restaurant Solutions,<br />
+              <span className="bg-gradient-to-r from-slate-900 via-slate-700 to-slate-900 dark:from-slate-100 dark:via-slate-200 dark:to-slate-100 bg-clip-text text-transparent">
+                Menu, Website, Orders
+              </span>
+            </h1>
+            <p className="text-xl text-slate-600 dark:text-slate-300 mb-2 max-w-2xl mx-auto">
+              Set up your digital menu, website, and online ordering in a day.
+            </p>
+            <p className="text-lg text-slate-600 dark:text-slate-400 mb-10 max-w-2xl mx-auto">
+              No tech skills needed. All for the cost of a coffee ☕
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Link
+                href="/register"
+                className="inline-flex h-12 items-center justify-center rounded-full bg-gradient-to-r from-purple-600 to-purple-700 px-8 text-base font-semibold text-white hover:from-purple-700 hover:to-purple-800 transition-all shadow-lg shadow-purple-600/20"
+              >
+                Try For Free
+              </Link>
             </div>
-            {/* Illustration placeholder */}
-            <div className="hidden lg:block relative h-96">
-              <div className="absolute inset-0 bg-gradient-to-br from-orange-200/20 to-blue-200/20 rounded-2xl backdrop-blur-sm border border-white/20" />
-              <div className="absolute inset-4 bg-gradient-to-br from-orange-100/30 to-blue-100/30 rounded-xl flex items-center justify-center text-muted-foreground/50">
-                <div className="text-center">
-                  <Smartphone className="h-16 w-16 mx-auto mb-4 opacity-20" />
-                  <p className="text-sm">Restaurant Management Dashboard</p>
-                </div>
+          </div>
+        </div>
+
+        {/* Feature Cards Below Hero */}
+        <div className="mx-auto max-w-7xl px-4 pb-16 sm:pb-24 lg:px-8">
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              {
+                title: "Showcase Information",
+                desc: "This covers the mini-website feature, allowing restaurants to present all their essential information in one place.",
+              },
+              {
+                title: "Attract Customers",
+                desc: "Includes digital, QR code, and tablet menus, giving customers multiple ways to interact with your offerings.",
+              },
+              {
+                title: "Drive Sales",
+                desc: "This directly addresses the new online ordering and payment features, emphasizing the ability to convert interest.",
+              },
+            ].map((item, i) => (
+              <div key={i} className="border-l-4 border-purple-600 pl-6">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+                  {item.title}
+                </h3>
+                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                  {item.desc}
+                </p>
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
