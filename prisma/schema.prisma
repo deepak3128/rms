@@ -147,6 +147,7 @@ model Order {
 
   @@index([restaurantId, orderNumber])
   @@index([restaurantId, status])
+  @@index([restaurantId, createdAt])
   @@index([tableId, status])
   @@index([createdAt])
 }

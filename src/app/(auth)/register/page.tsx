@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Input } from "@/components/ui/input"
@@ -187,11 +188,11 @@ export default function RegisterPage() {
               </div>
 
               {/* Role Selection */}
-              <div className="space-y-2">
+              <div className="space-y-3">
                 <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
                   I am a
                 </Label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-3">
                   {roles.map((role) => {
                     const Icon = role.icon
                     const active = selectedRole === role.value
@@ -242,6 +243,7 @@ export default function RegisterPage() {
               <Button
                 type="button"
                 variant="outline"
+                onClick={() => signIn("google", { redirectTo: "/" })}
                 className="w-full h-11 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium"
               >
                 <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24">
@@ -256,6 +258,7 @@ export default function RegisterPage() {
               <Button
                 type="button"
                 variant="outline"
+                onClick={() => signIn("apple", { redirectTo: "/" })}
                 className="w-full h-11 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium"
               >
                 <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="currentColor">

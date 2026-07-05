@@ -7,6 +7,7 @@ async function request<T>(
   options?: RequestInit
 ): Promise<T> {
   const res = await fetch(`${BASE_URL}${endpoint}`, {
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     ...options,
   })

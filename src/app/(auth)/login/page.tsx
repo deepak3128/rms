@@ -148,6 +148,7 @@ export default function LoginPage() {
           <Button
             type="button"
             variant="outline"
+            onClick={() => signIn("google", { redirectTo: "/" })}
             className="w-full h-11 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium"
           >
             <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24">
@@ -162,6 +163,7 @@ export default function LoginPage() {
           <Button
             type="button"
             variant="outline"
+            onClick={() => signIn("apple", { redirectTo: "/" })}
             className="w-full h-11 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium"
           >
             <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="currentColor">

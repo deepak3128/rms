@@ -20,12 +20,16 @@ export default function OwnerDashboard() {
   const fetchAnalytics = useCallback(async () => {
     try {
       const [data, orders] = await Promise.all([
-        api.get<{ kpis: DashboardKPI; charts: DashboardChart }>("/analytics"),
-        api.get<Order[]>("/orders"),
+        api.get<{ kpis: DashboardKPI; charts: DashboardChart }>("/analytics").catch(() => null),
+        api.get<Order[]>("/orders").catch(() => null),
       ])
-      setKpis(data.kpis)
-      setCharts(data.charts)
-      setRecentOrders(orders.slice(0, 6))
+      if (data) {
+        setKpis(data.kpis)
+        setCharts(data.charts)
+      }
+      if (orders) {
+        setRecentOrders(orders.slice(0, 6))
+      }
     } catch (e) {
       console.error("Failed to fetch analytics", e)
     } finally {
