@@ -1,9 +1,9 @@
 "use client"
 
-import { useEffect, useState, useCallback } from "react"
+import { useEffect, useState, useCallback, useRef } from "react"
 import { api } from "@/lib/api"
-import type { Table as TableType } from "@/types"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import type { Table as TableType, Order } from "@/types"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Loader2, Plus, MoreVertical } from "lucide-react"
@@ -26,15 +26,16 @@ export default function TablesPage() {
   const [tables, setTables] = useState<TableType[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedTable, setSelectedTable] = useState<TableType | null>(null)
+  const [tableOrders, setTableOrders] = useState<Order[]>([])
   const [filterStatus, setFilterStatus] = useState<string | null>(null)
+  const selectedIdRef = useRef<string | null>(null)
 
   const load = useCallback(async () => {
     try {
       const data = await api.get<TableType[]>("/tables")
       setTables(data)
-      // Update selected table if it exists
-      if (selectedTable) {
-        const updated = data.find(t => t.id === selectedTable.id)
+      if (selectedIdRef.current) {
+        const updated = data.find(t => t.id === selectedIdRef.current)
         if (updated) setSelectedTable(updated)
       }
     } catch (e) {
@@ -42,7 +43,7 @@ export default function TablesPage() {
     } finally {
       setLoading(false)
     }
-  }, [selectedTable])
+  }, [])
 
   useEffect(() => {
     load()
@@ -50,11 +51,27 @@ export default function TablesPage() {
     return () => clearInterval(i)
   }, [load])
 
+  useEffect(() => {
+    if (!selectedTable || selectedTable.status !== "occupied") {
+      setTableOrders([])
+      return
+    }
+    let cancelled = false
+    async function fetchOrders() {
+      try {
+        const data = await api.get<Order[]>(`/orders?tableId=${selectedTable.id}`)
+        if (!cancelled) setTableOrders(data)
+      } catch { /* ignore */ }
+    }
+    fetchOrders()
+    return () => { cancelled = true }
+  }, [selectedTable?.id, selectedTable?.status])
+
   async function setStatus(id: string, status: string) {
     try {
       await api.patch(`/tables/${id}`, { status })
       toast.success(`Table status updated to ${status}`)
-      load()
+      await load()
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed to update")
     }
@@ -116,7 +133,10 @@ export default function TablesPage() {
               return (
                 <Card
                   key={t.id}
-                  onClick={() => setSelectedTable(t)}
+                  onClick={() => {
+                    selectedIdRef.current = t.id
+                    setSelectedTable(t)
+                  }}
                   className={`cursor-pointer transition-all duration-200 border-2 ${
                     isSelected
                       ? `${meta.bg} ring-2 ring-offset-2 ring-orange-500 shadow-lg`
@@ -170,42 +190,38 @@ export default function TablesPage() {
                     <span className="font-medium">{selectedTable.capacity} seats</span>
                   </div>
                   {selectedTable.status === "occupied" && selectedTable.occupancyStartedAt && (
-                    <>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Duration</span>
-                        <span className="font-medium">{elapsed(selectedTable.occupancyStartedAt)}</span>
-                      </div>
-                    </>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Duration</span>
+                      <span className="font-medium">{elapsed(selectedTable.occupancyStartedAt)}</span>
+                    </div>
                   )}
                 </div>
 
-                {selectedTable.status === "occupied" && (
+                {selectedTable.status === "occupied" && tableOrders.length > 0 && (
                   <div className="space-y-3 pt-2 border-t">
                     <div className="font-semibold text-sm">Recent Order</div>
                     <div className="space-y-2 max-h-64 overflow-y-auto">
-                      {[
-                        { item: "Pizza Pepperoni", qty: 1, price: 50.00 },
-                        { item: "Rustic Fries", qty: 1, price: 18.00 },
-                        { item: "Pink Lemonade", qty: 2, price: 8.00 },
-                        { item: "Cheese burguar", qty: 1, price: 20.00 },
-                        { item: "Coca-Cola 350ml", qty: 2, price: 4.00 },
-                      ].map((item, i) => (
+                      {tableOrders[0].items.map((item, i) => (
                         <div key={i} className="flex items-center justify-between text-xs">
                           <div>
-                            <div className="font-medium">{item.item}</div>
-                            <div className="text-muted-foreground">Qty: {item.qty}</div>
+                            <div className="font-medium">{item.name}</div>
+                            <div className="text-muted-foreground">Qty: {item.quantity}</div>
                           </div>
                           <div className="text-right font-medium">
-                            ₹{(item.price * item.qty).toFixed(2)}
+                            ₹{(item.unitPrice * item.quantity).toFixed(2)}
                           </div>
                         </div>
                       ))}
                     </div>
                     <div className="border-t pt-2 mt-2 flex justify-between font-semibold text-sm">
                       <span>Total</span>
-                      <span className="text-orange-600 dark:text-orange-400">₹112.00</span>
+                      <span className="text-orange-600 dark:text-orange-400">₹{tableOrders[0].grandTotal.toFixed(2)}</span>
                     </div>
                   </div>
+                )}
+
+                {selectedTable.status === "occupied" && tableOrders.length === 0 && (
+                  <p className="text-sm text-muted-foreground pt-2 border-t">No orders yet</p>
                 )}
 
                 <div className="grid grid-cols-2 gap-2 pt-2">
@@ -217,10 +233,7 @@ export default function TablesPage() {
                         variant="outline"
                         size="sm"
                         className="text-xs"
-                        onClick={() => {
-                          setStatus(selectedTable.id, s)
-                          setTimeout(load, 500)
-                        }}
+                        onClick={() => setStatus(selectedTable.id, s)}
                       >
                         Mark {v.label}
                       </Button>
@@ -228,7 +241,10 @@ export default function TablesPage() {
                 </div>
 
                 {selectedTable.status === "available" && (
-                  <Button className="w-full gap-2 bg-orange-500 hover:bg-orange-600">
+                  <Button
+                    className="w-full gap-2 bg-orange-500 hover:bg-orange-600"
+                    onClick={() => setStatus(selectedTable.id, "occupied")}
+                  >
                     <Plus className="h-4 w-4" />
                     Start Order
                   </Button>
