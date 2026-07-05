@@ -6,13 +6,22 @@ import Link from "next/link"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
-import { Eye, EyeOff } from "lucide-react"
+import { Eye, EyeOff, Crown, Users, Utensils, ChefHat, Receipt } from "lucide-react"
 
 export default function RegisterPage() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
   const [showPassword, setShowPassword] = useState(false)
+  const [selectedRole, setSelectedRole] = useState("owner")
+
+  const roles = [
+    { value: "owner", label: "Owner", icon: Crown, desc: "Full access to all modules", gradient: "from-purple-500 to-purple-600", border: "border-purple-200 dark:border-purple-800", bg: "bg-purple-50 dark:bg-purple-950/20" },
+    { value: "manager", label: "Manager", icon: Users, desc: "Operations & staff management", gradient: "from-blue-500 to-blue-600", border: "border-blue-200 dark:border-blue-800", bg: "bg-blue-50 dark:bg-blue-950/20" },
+    { value: "waiter", label: "Waiter", icon: Utensils, desc: "Order taking & table service", gradient: "from-orange-500 to-orange-600", border: "border-orange-200 dark:border-orange-800", bg: "bg-orange-50 dark:bg-orange-950/20" },
+    { value: "chef", label: "Chef", icon: ChefHat, desc: "Kitchen display & prep tracking", gradient: "from-red-500 to-red-600", border: "border-red-200 dark:border-red-800", bg: "bg-red-50 dark:bg-red-950/20" },
+    { value: "cashier", label: "Cashier", icon: Receipt, desc: "Billing & payment processing", gradient: "from-emerald-500 to-emerald-600", border: "border-emerald-200 dark:border-emerald-800", bg: "bg-emerald-50 dark:bg-emerald-950/20" },
+  ]
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -25,7 +34,7 @@ export default function RegisterPage() {
       email: formData.get("email") as string,
       phone: formData.get("phone") as string,
       password: formData.get("password") as string,
-      role: "owner",
+      role: selectedRole,
     }
 
     try {
@@ -125,6 +134,21 @@ export default function RegisterPage() {
                 />
               </div>
 
+              {/* Phone */}
+              <div className="space-y-2">
+                <Label htmlFor="phone" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                  Phone
+                </Label>
+                <Input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  placeholder="+91 9876543210"
+                  required
+                  className="h-11 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400"
+                />
+              </div>
+
               {/* Password */}
               <div className="space-y-2">
                 <Label htmlFor="password" className="text-sm font-medium text-slate-700 dark:text-slate-300">
@@ -154,11 +178,47 @@ export default function RegisterPage() {
                 </div>
               </div>
 
+              {/* Role Selection */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                  I am a
+                </Label>
+                <div className="grid grid-cols-2 gap-2">
+                  {roles.map((role) => {
+                    const Icon = role.icon
+                    const active = selectedRole === role.value
+                    return (
+                      <button
+                        key={role.value}
+                        type="button"
+                        onClick={() => setSelectedRole(role.value)}
+                        className={`relative overflow-hidden rounded-xl border-2 p-3 text-left transition-all ${
+                          active
+                            ? `${role.bg} ${role.border} ring-2 ring-offset-2 ring-purple-500`
+                            : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700"
+                        }`}
+                      >
+                        <div className={`absolute inset-0 opacity-0 ${active ? "opacity-10" : ""} bg-gradient-to-br ${role.gradient} transition-opacity`} />
+                        <div className="relative flex items-start gap-2">
+                          <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${role.gradient} text-white`}>
+                            <Icon className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold">{role.label}</div>
+                            <div className="text-xs text-muted-foreground">{role.desc}</div>
+                          </div>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
               {/* Sign Up Button */}
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-11 bg-slate-300 dark:bg-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-400 dark:hover:bg-slate-500 font-semibold rounded-lg mt-6"
+                className="w-full h-11 bg-slate-300 dark:bg-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-400 dark:hover:bg-slate-500 font-semibold rounded-lg mt-2"
               >
                 {isLoading ? "Creating account..." : "Sign Up"}
               </Button>
