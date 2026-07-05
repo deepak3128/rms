@@ -8,6 +8,14 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Eye, EyeOff, Crown, Users, Utensils, ChefHat, Receipt } from "lucide-react"
 
+function getGreeting() {
+  const hour = new Date().getHours()
+  if (hour < 12) return "Good Morning"
+  if (hour < 17) return "Good Afternoon"
+  if (hour < 21) return "Good Evening"
+  return "Good Night"
+}
+
 export default function RegisterPage() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
@@ -88,7 +96,7 @@ export default function RegisterPage() {
 
             {/* Greeting */}
             <div className="mb-8">
-              <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-1">Good Morning!</h1>
+              <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-1">{getGreeting()}!</h1>
               <p className="text-sm text-slate-600 dark:text-slate-400">
                 Already have an account?{" "}
                 <Link href="/login" className="text-orange-600 hover:text-orange-700 font-medium">
