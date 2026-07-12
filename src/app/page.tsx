@@ -97,12 +97,6 @@ const stats = [
   { value: "QR", label: "Scan & order", desc: "No app needed" },
 ]
 
-const payments = [
-  { name: "Razorpay", desc: "UPI, cards, netbanking" },
-  { name: "Stripe", desc: "International payments" },
-  { name: "Cash", desc: "Offline with reference notes" },
-]
-
 export default function Home() {
   return (
     <div className="min-h-screen">
@@ -229,7 +223,7 @@ export default function Home() {
                   className="group relative rounded-lg border p-6 hover:shadow-md hover:border-foreground/20 transition-all duration-300"
                 >
                   <div className="absolute inset-x-0 top-0 h-0.5 rounded-t-lg bg-gradient-to-r from-transparent via-primary/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300">
+                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100 text-purple-700 group-hover:bg-gradient-to-br group-hover:from-purple-600 group-hover:to-purple-700 group-hover:text-white transition-all duration-300">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="font-semibold mb-1.5">{f.title}</h3>
@@ -244,27 +238,6 @@ export default function Home() {
       {/* Roles */}
       <section id="roles" className="border-b py-20 sm:py-28 bg-gradient-to-b from-blue-50/50 to-transparent dark:from-blue-950/10">
         <RolesOnboarding />
-      </section>
-
-      {/* Payments */}
-      <section id="payments" className="border-b py-20 sm:py-28 bg-muted/20">
-        <div className="mx-auto max-w-6xl px-4 text-center">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-3">Payment methods</h2>
-          <p className="text-muted-foreground max-w-md mx-auto mb-12">
-            Collect payments the way your customers prefer — online or offline, domestic or international.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            {payments.map((p) => (
-              <div
-                key={p.name}
-                className="rounded-xl border bg-background px-8 py-6 min-w-[180px] hover:shadow-sm hover:border-foreground/20 transition-all"
-              >
-                <div className="font-semibold text-base">{p.name}</div>
-                <div className="text-xs text-muted-foreground mt-1">{p.desc}</div>
-              </div>
-            ))}
-          </div>
-        </div>
       </section>
 
       {/* CTA */}
@@ -284,7 +257,7 @@ export default function Home() {
           <div className="flex flex-wrap justify-center gap-3">
             <Link
               href="/register"
-              className="inline-flex h-12 items-center justify-center rounded-md bg-foreground px-8 text-sm font-medium text-background hover:bg-foreground/90 transition-colors gap-2 shadow-lg shadow-foreground/10"
+              className="inline-flex h-12 items-center justify-center rounded-full bg-gradient-to-r from-purple-600 to-purple-700 px-8 text-sm font-semibold text-white hover:from-purple-700 hover:to-purple-800 transition-all gap-2 shadow-lg shadow-purple-600/20"
             >
               Get Started Free
               <ArrowRight className="h-4 w-4" />

@@ -48,6 +48,7 @@ describe("menuItemSchema", () => {
       categoryId: "cat1",
       name: "Test Item",
       price: 100,
+      gstRate: 5,
       hsnCode: "12345678",
       prepTimeMinutes: 10,
     })
