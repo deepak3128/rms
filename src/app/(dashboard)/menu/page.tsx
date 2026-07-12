@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react"
 import { api } from "@/lib/api"
 import { inr } from "@/lib/utils"
-import type { MenuItem, MenuCategory } from "@/types"
+import type { MenuItem, MenuCategory, Ingredient, MenuItemRecipe } from "@/types"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -35,6 +35,7 @@ import {
   Loader2,
   Image as ImageIcon,
 } from "lucide-react"
+import { Separator } from "@/components/ui/separator"
 import { toast } from "sonner"
 
 type FormData = {
@@ -48,6 +49,7 @@ type FormData = {
   image: string
   isDailySpecial: boolean
   isAvailable: boolean
+  recipe: MenuItemRecipe[]
 }
 
 const defaultForm: FormData = {
@@ -61,6 +63,7 @@ const defaultForm: FormData = {
   image: "",
   isDailySpecial: false,
   isAvailable: true,
+  recipe: [],
 }
 
 const gstRates = [0, 5, 12, 18, 28]
@@ -68,6 +71,7 @@ const gstRates = [0, 5, 12, 18, 28]
 export default function MenuPage() {
   const [items, setItems] = useState<(MenuItem & { category?: MenuCategory })[]>([])
   const [categories, setCategories] = useState<MenuCategory[]>([])
+  const [ingredients, setIngredients] = useState<Ingredient[]>([])
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<MenuItem | null>(null)
   const [showForm, setShowForm] = useState(false)
@@ -75,12 +79,14 @@ export default function MenuPage() {
 
   const load = useCallback(async () => {
     try {
-      const [itemsData, cats] = await Promise.all([
+      const [itemsData, cats, ings] = await Promise.all([
         api.get<(MenuItem & { category?: MenuCategory })[]>("/menu/items"),
         api.get<MenuCategory[]>("/menu/categories"),
+        api.get<Ingredient[]>("/inventory/ingredients"),
       ])
       setItems(itemsData)
       setCategories(cats)
+      setIngredients(ings)
     } catch (e) {
       console.error("Failed to load menu", e)
     } finally {
@@ -109,16 +115,18 @@ export default function MenuPage() {
       image: item.image || "",
       isDailySpecial: item.isDailySpecial,
       isAvailable: item.isAvailable,
+      recipe: item.recipe || [],
     })
     setShowForm(true)
   }
 
   async function save() {
     try {
-      const payload = {
+      const payload: Record<string, unknown> = {
         ...form,
         description: form.description || undefined,
         image: form.image || undefined,
+        recipe: form.recipe.length > 0 ? form.recipe : undefined,
       }
 
       if (editing) {
@@ -401,6 +409,89 @@ export default function MenuPage() {
                 <Label htmlFor="special" className="text-sm">
                   Mark as today&apos;s special
                 </Label>
+              </div>
+
+              <Separator />
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-semibold">Recipe (ingredients)</Label>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 text-xs"
+                    onClick={() =>
+                      setForm({
+                        ...form,
+                        recipe: [
+                          ...form.recipe,
+                          { ingredientId: "", ingredientName: "", quantity: 0, unit: "" },
+                        ],
+                      })
+                    }
+                  >
+                    <Plus className="h-3 w-3 mr-1" />
+                    Add
+                  </Button>
+                </div>
+                {form.recipe.length === 0 && (
+                  <p className="text-xs text-muted-foreground">No recipe mapped yet.</p>
+                )}
+                <div className="space-y-2 max-h-48 overflow-y-auto">
+                  {form.recipe.map((r, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <Select
+                        value={r.ingredientId}
+                        onValueChange={(v) => {
+                          const ing = ingredients.find((i) => i.id === v)
+                          const updated = [...form.recipe]
+                          updated[idx] = {
+                            ...updated[idx],
+                            ingredientId: v,
+                            ingredientName: ing?.name || "",
+                            unit: ing?.unit || "",
+                          }
+                          setForm({ ...form, recipe: updated })
+                        }}
+                      >
+                        <SelectTrigger className="flex-1 text-xs h-8">
+                          <SelectValue placeholder="Ingredient" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {ingredients.map((ing) => (
+                            <SelectItem key={ing.id} value={ing.id} className="text-xs">
+                              {ing.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Input
+                        type="number"
+                        min={0}
+                        step={0.1}
+                        placeholder="Qty"
+                        value={r.quantity || ""}
+                        onChange={(e) => {
+                          const updated = [...form.recipe]
+                          updated[idx] = { ...updated[idx], quantity: Number(e.target.value) }
+                          setForm({ ...form, recipe: updated })
+                        }}
+                        className="text-xs h-8 w-20"
+                      />
+                      <span className="text-xs text-muted-foreground w-10">{r.unit}</span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 w-7 p-0 text-destructive"
+                        onClick={() => {
+                          const updated = form.recipe.filter((_, i) => i !== idx)
+                          setForm({ ...form, recipe: updated })
+                        }}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </ScrollArea>

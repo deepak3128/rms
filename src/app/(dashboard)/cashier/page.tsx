@@ -3,11 +3,12 @@
 import { useEffect, useState, useCallback } from "react"
 import { api } from "@/lib/api"
 import { inr } from "@/lib/utils"
-import type { Order, Payment } from "@/types"
-import { Card, CardContent } from "@/components/ui/card"
+import type { Order } from "@/types"
+import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import {
   Receipt,
@@ -16,9 +17,6 @@ import {
   QrCode,
   Banknote,
   ArrowLeftRight,
-  Loader2,
-  Search,
-  IndianRupee,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -35,6 +33,8 @@ export default function CashierPage() {
   const [discount, setDiscount] = useState(0)
   const [discountReason, setDiscountReason] = useState("")
   const [generatedBill, setGeneratedBill] = useState<Order | null>(null)
+  const [splitCount, setSplitCount] = useState(1)
+  const [splitBills, setSplitBills] = useState<Record<string, unknown>[] | null>(null)
   const [processing, setProcessing] = useState(false)
 
   const load = useCallback(async () => {
@@ -79,13 +79,25 @@ export default function CashierPage() {
     if (!selected) return
     setProcessing(true)
     try {
-      const inv = await api.post<Order>("/billing", {
+      const payload: Record<string, unknown> = {
         orderId: selected.id,
         discount,
         discountReason,
-      })
-      setGeneratedBill(inv)
-      toast.success(`Bill ${(inv as Record<string, unknown>).invoiceNumber} generated`)
+      }
+      if (splitCount > 1) {
+        payload.splitType = "equal"
+        payload.splitCount = splitCount
+      }
+      const inv = await api.post<Order | { invoices: Record<string, unknown>[]; splitCount: number; grandTotal: number }>("/billing", payload)
+
+      if (splitCount > 1 && "invoices" in inv) {
+        setSplitBills(inv.invoices)
+        toast.success(`Bill split into ${splitCount} parts`)
+      } else {
+        setGeneratedBill(inv as Order)
+        setSplitBills(null)
+        toast.success(`Bill ${((inv as Record<string, unknown>).invoiceNumber || "").toString()} generated`)
+      }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed to generate bill")
     } finally {
@@ -168,9 +180,106 @@ export default function CashierPage() {
     }
   }
 
+  async function payStripe() {
+    if (!generatedBill) return
+    setProcessing(true)
+    try {
+      const j = await api.post<Record<string, unknown>>("/payments/stripe/create-payment-intent", {
+        invoiceId: generatedBill.id,
+      })
+
+      if (j.mocked) {
+        toast.info("Stripe sandbox (mock) — simulating payment")
+        await api.post("/payments", {
+          orderId: generatedBill.id,
+          amount: generatedBill.grandTotal,
+          method: "card",
+          gateway: "stripe",
+        })
+        await api.patch(`/orders/${generatedBill.id}`, {
+          paymentStatus: "paid",
+          paymentMethod: "stripe",
+        })
+        toast.success("Stripe (mock) payment captured")
+        reset()
+        return
+      }
+
+      const stripe = (window as unknown as Record<string, unknown>).Stripe
+      if (!stripe) {
+        toast.error("Stripe.js not loaded")
+        return
+      }
+      const { error: stripeError } = await stripe(j.publishableKey).confirmCardPayment(j.clientSecret)
+      if (stripeError) {
+        toast.error(stripeError.message || "Stripe payment failed")
+        return
+      }
+      toast.success("Stripe payment captured")
+      reset()
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Stripe failed")
+    } finally {
+      setProcessing(false)
+    }
+  }
+
+  function printReceipt() {
+    if (!generatedBill && !splitBills) return
+    const bill = generatedBill
+    const printWindow = window.open("", "_blank")
+    if (!printWindow) return
+
+    const items = bill?.items?.filter((i) => i.status !== "cancelled") || []
+    const printDate = new Date().toLocaleString("en-IN")
+
+    printWindow.document.write(`
+      <html>
+      <head>
+        <title>Receipt</title>
+        <style>
+          @page { margin: 0; size: 80mm auto; }
+          body { font-family: 'Courier New', monospace; font-size: 12px; width: 72mm; margin: 0 auto; padding: 4mm; }
+          h1 { text-align: center; font-size: 16px; margin-bottom: 2mm; }
+          h2 { text-align: center; font-size: 12px; font-weight: normal; margin-bottom: 4mm; }
+          .line { border-top: 1px dashed #000; margin: 2mm 0; }
+          .row { display: flex; justify-content: space-between; }
+          .total { font-weight: bold; font-size: 14px; }
+          .center { text-align: center; }
+    </style>
+      </head>
+      <body>
+        <h1>RMS Restaurant</h1>
+        <h2>${printDate}</h2>
+        <div class="line"></div>
+        <div class="row"><span>Table</span><span>${bill?.tableNumber || "—"}</span></div>
+        <div class="row"><span>Order #</span><span>${bill?.orderNumber || "—"}</span></div>
+        <div class="line"></div>
+        ${items.map((i) => `
+          <div class="row">
+            <span>&times;${i.quantity} ${i.name}</span>
+            <span>${inr(i.totalPrice)}</span>
+          </div>
+        `).join("")}
+        <div class="line"></div>
+        <div class="row"><span>Subtotal</span><span>${inr(bill?.totalAmount || 0)}</span></div>
+        ${(bill?.discountAmount || 0) > 0 ? `<div class="row"><span>Discount</span><span>-${inr(bill?.discountAmount || 0)}</span></div>` : ""}
+        <div class="row total"><span>Total</span><span>${inr(bill?.grandTotal || 0)}</span></div>
+        <div class="line"></div>
+        <p class="center">Thank you!</p>
+      </body>
+      </html>
+    `)
+    printWindow.document.close()
+    printWindow.focus()
+    printWindow.print()
+  }
+
   function reset() {
     setSelected(null)
     setGeneratedBill(null)
+    setSplitBills(null)
+    setSplitCount(1)
     setDiscount(0)
     setDiscountReason("")
     load()
@@ -342,6 +451,20 @@ export default function CashierPage() {
                   </div>
                 </div>
 
+                <div className="flex items-center gap-2">
+                  <Label htmlFor="split" className="text-xs text-muted-foreground shrink-0">Split</Label>
+                  <Input
+                    id="split"
+                    type="number"
+                    min={1}
+                    max={10}
+                    value={splitCount || ""}
+                    onChange={(e) => setSplitCount(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
+                    className="text-sm w-16"
+                  />
+                  <span className="text-xs text-muted-foreground">way(s)</span>
+                </div>
+
                 <Button
                   className="w-full"
                   disabled={processing}
@@ -353,7 +476,36 @@ export default function CashierPage() {
               </div>
             )}
 
-            {generatedBill && (
+            {splitBills && (
+              <div className="space-y-4">
+                <div className="flex items-center gap-1 text-green-600 text-sm font-semibold">
+                  <CheckCircle className="h-4 w-4" />
+                  Bill split into {splitCount}
+                </div>
+                <div className="space-y-2">
+                  {splitBills.map((bill, i) => (
+                    <div key={i} className="rounded-lg border p-3 text-sm">
+                      <div className="flex justify-between font-semibold">
+                        <span>Part {i + 1}</span>
+                        <span>{inr(Number(bill.grandTotal) || 0)}</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground font-mono mt-1">
+                        {(bill.invoiceNumber as string) || bill.id as string}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex justify-between font-bold text-lg">
+                  <span>Total</span>
+                  <span>{inr(splitBills.reduce((s, b) => s + (Number(b.grandTotal) || 0), 0))}</span>
+                </div>
+                <Button variant="ghost" className="w-full text-xs" onClick={reset}>
+                  &larr; New bill
+                </Button>
+              </div>
+            )}
+
+            {generatedBill && !splitBills && (
               <div className="space-y-4">
                 <div className="flex items-center gap-1 text-green-600 text-sm font-semibold">
                   <CheckCircle className="h-4 w-4" />
@@ -409,6 +561,23 @@ export default function CashierPage() {
                   onClick={payRazorpay}
                 >
                   Pay with Razorpay
+                </Button>
+                <Button
+                  className="w-full"
+                  variant="secondary"
+                  disabled={processing}
+                  onClick={payStripe}
+                >
+                  Pay with Stripe
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  disabled={processing}
+                  onClick={printReceipt}
+                >
+                  <Receipt className="mr-2 h-4 w-4" />
+                  Print Receipt
                 </Button>
                 <Button
                   variant="ghost"

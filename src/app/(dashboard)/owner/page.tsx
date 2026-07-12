@@ -16,11 +16,20 @@ export default function OwnerDashboard() {
   const [charts, setCharts] = useState<DashboardChart | null>(null)
   const [recentOrders, setRecentOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
+  const [dateFrom, setDateFrom] = useState("")
+  const [dateTo, setDateTo] = useState("")
 
   const fetchAnalytics = useCallback(async () => {
     try {
+      let url = "/analytics"
+      const params = new URLSearchParams()
+      if (dateFrom) params.set("from", dateFrom)
+      if (dateTo) params.set("to", dateTo)
+      const qs = params.toString()
+      if (qs) url += "?" + qs
+
       const [data, orders] = await Promise.all([
-        api.get<{ kpis: DashboardKPI; charts: DashboardChart }>("/analytics").catch(() => null),
+        api.get<{ kpis: DashboardKPI; charts: DashboardChart }>(url).catch(() => null),
         api.get<Order[]>("/orders").catch(() => null),
       ])
       if (data) {
@@ -35,7 +44,7 @@ export default function OwnerDashboard() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [dateFrom, dateTo])
 
   useEffect(() => {
     const initialLoad = window.setTimeout(() => {
@@ -111,6 +120,21 @@ export default function OwnerDashboard() {
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-2">
+            <Input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+              className="text-xs h-9 w-36"
+            />
+            <span className="text-xs text-muted-foreground">to</span>
+            <Input
+              type="date"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+              className="text-xs h-9 w-36"
+            />
+          </div>
           <div className="flex h-11 items-center gap-2 rounded-full border border-slate-200 bg-white/85 px-4 shadow-sm">
             <Search className="h-4 w-4 text-muted-foreground" />
             <Input

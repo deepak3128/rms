@@ -16,6 +16,50 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   }
 }
 
+async function deductInventory(orderId: string) {
+  const order = await prisma.order.findUnique({ where: { id: orderId } })
+  if (!order) return
+
+  const items = (order.items as Array<Record<string, unknown>>) || []
+  const servedItems = items.filter((i) => i.status !== "cancelled")
+
+  for (const item of servedItems) {
+    const menuItemId = item.menuItemId as string
+    if (!menuItemId) continue
+
+    const menuItem = await prisma.menuItem.findUnique({ where: { id: menuItemId } })
+    if (!menuItem?.recipe) continue
+
+    const recipe = menuItem.recipe as Array<{ ingredientId: string; quantity: number }>
+    const quantity = (item.quantity as number) || 1
+
+    for (const recipeItem of recipe) {
+      if (!recipeItem.ingredientId || !recipeItem.quantity) continue
+
+      const ingredient = await prisma.ingredient.findUnique({ where: { id: recipeItem.ingredientId } })
+      if (!ingredient) continue
+
+      const deduction = recipeItem.quantity * quantity
+
+      await prisma.inventoryTransaction.create({
+        data: {
+          ingredientId: recipeItem.ingredientId,
+          type: "deduction",
+          quantity: -deduction,
+          reason: `Auto-deduction for order #${order.orderNumber}`,
+          orderId,
+          restaurantId: "default",
+        },
+      })
+
+      await prisma.ingredient.update({
+        where: { id: recipeItem.ingredientId },
+        data: { currentStock: Math.max(0, ingredient.currentStock - deduction) },
+      })
+    }
+  }
+}
+
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth()
@@ -36,6 +80,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       where: { id },
       data: updateData,
     })
+
+    if (status === "served" || status === "billed") {
+      await deductInventory(id)
+    }
 
     if (status === "cancelled" || status === "billed") {
       await prisma.table.updateMany({

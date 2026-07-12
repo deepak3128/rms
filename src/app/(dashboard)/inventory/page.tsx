@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react"
 import { api } from "@/lib/api"
 import { inr } from "@/lib/utils"
-import type { Ingredient, InventoryTransaction } from "@/types"
+import type { Ingredient } from "@/types"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -24,8 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Separator } from "@/components/ui/separator"
+
 import {
   Plus,
   Pencil,

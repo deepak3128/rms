@@ -36,7 +36,10 @@ export default function TablesPage() {
       setTables(data)
       if (selectedIdRef.current) {
         const updated = data.find(t => t.id === selectedIdRef.current)
-        if (updated) setSelectedTable(updated)
+        if (updated) {
+          setSelectedTable(updated)
+          if (updated.status !== "occupied") setTableOrders([])
+        }
       }
     } catch (e) {
       console.error("Failed to load tables", e)
@@ -46,26 +49,29 @@ export default function TablesPage() {
   }, [])
 
   useEffect(() => {
-    load()
     const i = setInterval(load, 8000)
-    return () => clearInterval(i)
+    const t = setTimeout(load, 0)
+    return () => { clearInterval(i); clearTimeout(t) }
   }, [load])
 
+  const tableId = selectedTable?.id
+  const tableStatus = selectedTable?.status
+
   useEffect(() => {
-    if (!selectedTable || selectedTable.status !== "occupied") {
-      setTableOrders([])
-      return
+    if (!tableId || tableStatus !== "occupied") {
+      const id = setTimeout(() => setTableOrders([]), 0)
+      return () => clearTimeout(id)
     }
     let cancelled = false
     async function fetchOrders() {
       try {
-        const data = await api.get<Order[]>(`/orders?tableId=${selectedTable.id}`)
+        const data = await api.get<Order[]>(`/orders?tableId=${tableId}`)
         if (!cancelled) setTableOrders(data)
       } catch { /* ignore */ }
     }
     fetchOrders()
     return () => { cancelled = true }
-  }, [selectedTable?.id, selectedTable?.status])
+  }, [tableId, tableStatus])
 
   async function setStatus(id: string, status: string) {
     try {

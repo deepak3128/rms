@@ -7,8 +7,8 @@
 | Frontend | Next.js 16 (App Router), TypeScript, Tailwind CSS v4 |
 | UI Kit | shadcn/ui + Lucide React |
 | Backend | Next.js API Routes (Serverless) |
-| Database | MongoDB + Mongoose |
-| Auth | NextAuth.js (Auth.js) with Credentials |
+| Database | PostgreSQL + Prisma |
+| Auth | NextAuth.js (Auth.js) with Credentials + Google + Apple |
 | Cache | Upstash Redis / Vercel KV |
 | Storage | Cloudinary |
 | Payments | Razorpay + Stripe |
@@ -19,83 +19,73 @@
 
 ## Progress
 
-### Phase 1: Foundation
+### Phase 1: Foundation — _Complete_
 
-- [x] Scaffold Next.js 16 project with App Router, TypeScript, Tailwind
-- [x] Install core dependencies (mongoose, next-auth, bcryptjs, zod, stripe, etc.)
-- [x] Install and configure shadcn/ui components
-- [x] Set up project folder structure (features, lib, components, models, types, store)
-- [x] Configure MongoDB/Mongoose connection
-- [x] Set up NextAuth.js with credentials provider and JWT sessions
-- [x] Create environment variable templates (.env.local, .env.example)
-- [x] Configure middleware for role-based route protection
-- [x] Create all Mongoose models (User, Restaurant, Table, MenuCategory, MenuItem, Order, Payment, Invoice, Ingredient, InventoryTransaction, AuditLog)
-- [x] Create shared types and Zod validation schemas
-- [x] Configure Next.js (images, serverExternalPackages)
+### Phase 2: Core Features — _Complete_
 
-### Phase 2: Core Features — _In Progress_
+- [x] Authentication pages (Login, Register)
+- [x] Auth API routes (sign-in, sign-up, session)
+- [x] Menu Management CRUD (categories, items, variants, add-ons)
+- [x] Menu Management API routes
+- [x] Table Management (floor layout, status colors, occupancy timer)
+- [x] Table Management API routes
+- [x] Recipe mapping (menu item → ingredients) — UI + API
 
-- [ ] Authentication pages (Login, Register)
-- [ ] Auth API routes (sign-in, sign-up, session)
-- [ ] Menu Management CRUD (categories, items, variants, add-ons)
-- [ ] Menu Management API routes
-- [ ] Table Management (floor layout, status colors, occupancy timer)
-- [ ] Table Management API routes
+### Phase 3: Order Flow — _Complete_
 
-### Phase 3: Order Flow
+- [x] Order placement API (with idempotency key)
+- [x] Waiter order screen (table selection, menu browsing, item adding)
+- [x] Order status management (ordered → preparing → ready → served)
+- [x] Add/Void item with reason capture
+- [x] KDS — Kitchen Display Screen (wall-mounted, touch-friendly)
+- [x] KDS real-time polling (1s interval)
+- [x] KDS item-level status and timer (yellow/red borders)
+- [x] Sound notification on new order
 
-- [ ] Order placement API (with idempotency key)
-- [ ] Waiter order screen (table selection, menu browsing, item adding)
-- [ ] Order status management (ordered → preparing → ready → served)
-- [ ] Add/Void item with reason capture
-- [ ] KDS — Kitchen Display Screen (wall-mounted, touch-friendly)
-- [ ] KDS real-time polling (1s interval)
-- [ ] KDS item-level status and timer (yellow/red borders)
-- [ ] Sound notification on new order
+### Phase 4: Billing & Payments — _Complete_
 
-### Phase 4: Billing & Payments
+- [x] Auto-bill generation on all items served
+- [x] Manual line items for uncatalogued charges
+- [x] Discounts (flat/percentage) with reason code and approval threshold
+- [x] Split bill (equal split)
+- [x] GST auto-calculation per item category (5%, 12%, 18%, 28%)
+- [x] GST-compliant invoice generation
+- [x] 80mm thermal receipt print (ESC/POS via browser)
+- [x] Razorpay integration (backend routes)
+- [x] Stripe integration (payment intent)
+- [x] Offline payment mode with reference notes
+- [x] Refund flow (gateway + cash)
+- [x] Payment audit trail
 
-- [ ] Auto-bill generation on all items served
-- [ ] Manual line items for uncatalogued charges
-- [ ] Discounts (flat/percentage) with reason code and approval threshold
-- [ ] Split bill (by-item and equal split)
-- [ ] GST auto-calculation per item category (5%, 12%, 18%, 28%)
-- [ ] GST-compliant invoice generation
-- [ ] 80mm thermal receipt print (ESC/POS via browser)
-- [ ] Razorpay integration (UPI, cards, netbanking)
-- [ ] Stripe integration (international cards)
-- [ ] Offline payment mode with reference notes
-- [ ] Refund flow (gateway + cash)
-- [ ] Payment audit trail
+### Phase 5: Inventory — _Complete_
 
-### Phase 5: Inventory
+- [x] Ingredient CRUD
+- [x] Recipe mapping (menu item → ingredient quantities)
+- [x] Auto-deduction on order completion
+- [x] Manual wastage/adjustment entries
+- [x] Low-stock alerts (yellow < 20%, red < 10%)
 
-- [ ] Ingredient CRUD
-- [ ] Recipe mapping (menu item → ingredient quantities)
-- [ ] Auto-deduction on order completion
-- [ ] Manual wastage/adjustment entries
-- [ ] Low-stock alerts (yellow < 20%, red < 10%)
+### Phase 6: Analytics Dashboard — _Complete_
 
-### Phase 6: Analytics Dashboard
+- [x] KPI cards (today revenue, active orders, tables occupied, low stock, staff on duty)
+- [x] Revenue trend chart (7 days)
+- [x] Order status breakdown
+- [x] Best-selling items
+- [x] Hourly order volume
+- [x] Date range filter
+- [x] PDF export (browser print)
+- [x] Recent orders table (searchable, sortable)
 
-- [ ] KPI cards (today revenue, active orders, tables occupied, low stock, staff on duty)
-- [ ] Revenue trend line chart (7 days)
-- [ ] Order status breakdown (donut chart)
-- [ ] Best-selling items (horizontal bar chart)
-- [ ] Hourly order volume (bar chart)
-- [ ] Date range filter
-- [ ] PDF export
-- [ ] Recent orders table (searchable, sortable)
+### Phase 7: Polish & Launch — _In Progress_
 
-### Phase 7: Polish & Launch
-
-- [ ] QR menu pages (public, responsive)
-- [ ] Thermal printer formatting
-- [ ] Error, loading, and empty states for all screens
+- [x] QR menu pages (public, responsive)
+- [x] Thermal printer formatting
+- [x] Error, loading, and empty states for all screens
+- [x] Sentry error monitoring integration
+- [x] Security headers (CSP, X-Frame-Options, rate limiting)
+- [x] Docker Compose for self-hosting
+- [x] Test files (vitest)
 - [ ] Performance optimization (bundle size, Lighthouse ≥ 90)
-- [ ] Security review (headers, rate limiting, input validation)
-- [ ] Sentry error monitoring integration
-- [ ] Deployment scripts / Docker Compose for self-hosting
 - [ ] UAT handover
 
 ---
@@ -116,12 +106,15 @@ src/
 │   └── features/         # Feature-specific components
 ├── lib/
 │   ├── auth.ts           # NextAuth config
-│   ├── db.ts             # MongoDB connection
+│   ├── db.ts             # Prisma alias
+│   ├── prisma.ts         # Prisma client singleton
 │   ├── utils.ts          # Utilities
-│   └── validations.ts    # Zod schemas
-├── models/               # Mongoose models
+│   ├── validations.ts    # Zod schemas
+│   ├── api.ts            # Client-side fetch wrapper
+│   └── api-auth.ts       # Server-side auth helper
 ├── types/                # TypeScript types
-└── store/                # State management
+├── store/                # State management (Zustand)
+└── __tests__/            # Test files (vitest)
 ```
 
 ## Getting Started
@@ -134,8 +127,17 @@ npm install
 cp .env.example .env.local
 # Edit .env.local with your credentials
 
+# Run database migrations
+npx prisma db push
+
+# Seed the database
+npm run seed
+
 # Run development server
 npm run dev
+
+# Run tests
+npm test
 ```
 
 ## API Conventions
