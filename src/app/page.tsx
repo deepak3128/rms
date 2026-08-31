@@ -1,0 +1,292 @@
+import Link from "next/link"
+import {
+  UtensilsCrossed, ChefHat, Receipt, QrCode, BarChart3,
+  Package, Table2, Bolt, ArrowRight, CheckCircle2,
+  Users, Clock, IndianRupee, LayoutDashboard, Smartphone,
+  Printer, Wifi, ShieldCheck, ArrowUpRight, Sparkles,
+} from "lucide-react"
+import RolesOnboarding from "@/components/features/RolesOnboarding"
+
+const features = [
+  {
+    icon: LayoutDashboard,
+    title: "Live Dashboard",
+    desc: "Real-time KPIs — revenue today, active orders, table occupancy, low-stock alerts. Everything your manager needs at a glance.",
+  },
+  {
+    icon: Table2,
+    title: "Floor Management",
+    desc: "Visual table grid with live status. Tap a table to start an order — no hunting for paper checks.",
+  },
+  {
+    icon: UtensilsCrossed,
+    title: "Menu Engine",
+    desc: "Categories, variants, add-ons, daily specials. Toggle availability in one click. Organised for Indian restaurant menus.",
+  },
+  {
+    icon: ChefHat,
+    title: "Kitchen Display",
+    desc: "Orders appear instantly with item-level status. Timers track prep time — yellow at 15m, red at 30m. Sound alerts for new tickets.",
+  },
+  {
+    icon: Receipt,
+    title: "GST Billing",
+    desc: "Auto-CGST/SGST per item. Discounts with reason codes, split bills, manual line items. Generate tax-compliant invoices.",
+  },
+  {
+    icon: QrCode,
+    title: "QR Menu",
+    desc: "Customers scan table QR to browse the menu. No app required. Built for dine-in — call waiter, see prices, check out.",
+  },
+  {
+    icon: IndianRupee,
+    title: "Payments",
+    desc: "Razorpay (UPI, cards, netbanking), Stripe (international), and offline cash. Payment audit trail for every transaction.",
+  },
+  {
+    icon: Package,
+    title: "Inventory",
+    desc: "Ingredient tracking with min/max levels. Colour-coded stock bars. Deductions happen automatically when orders complete.",
+  },
+  {
+    icon: BarChart3,
+    title: "Analytics",
+    desc: "7-day revenue trend, best-selling items, hourly volume, order status breakdown. Data-informed decisions for your business.",
+  },
+]
+
+const roles = [
+  {
+    role: "Waiter",
+    icon: Users,
+    color: "text-orange-600 dark:text-orange-400",
+    border: "border-orange-200 dark:border-orange-800",
+    bg: "bg-orange-50/80 dark:bg-orange-950/20",
+    items: ["Tap table → start order", "Browse menu by category", "Add custom notes per item", "Fire order to kitchen in one tap"],
+  },
+  {
+    role: "Chef",
+    icon: ChefHat,
+    color: "text-red-600 dark:text-red-400",
+    border: "border-red-200 dark:border-red-800",
+    bg: "bg-red-50/80 dark:bg-red-950/20",
+    items: ["Live ticket wall with timers", "Prep → Ready → Serve per item", "Colour alerts at 15m / 30m", "Audio chime on new orders"],
+  },
+  {
+    role: "Cashier",
+    icon: Receipt,
+    color: "text-emerald-600 dark:text-emerald-400",
+    border: "border-emerald-200 dark:border-emerald-800",
+    bg: "bg-emerald-50/80 dark:bg-emerald-950/20",
+    items: ["Auto GST bill generation", "Discounts with approval flow", "Cash / UPI / Card / Netbanking", "Razorpay checkout modal"],
+  },
+  {
+    role: "Owner",
+    icon: BarChart3,
+    color: "text-blue-600 dark:text-blue-400",
+    border: "border-blue-200 dark:border-blue-800",
+    bg: "bg-blue-50/80 dark:bg-blue-950/20",
+    items: ["Live KPI dashboard", "Revenue trend & order analytics", "Menu, inventory & staff mgmt", "Export-ready reports"],
+  },
+]
+
+const stats = [
+  { value: "5+", label: "Roles", desc: "Waiter to owner" },
+  { value: "9", label: "Modules", desc: "Full restaurant stack" },
+  { value: "GST", label: "Compliant", desc: "Auto CGST/SGST" },
+  { value: "QR", label: "Scan & order", desc: "No app needed" },
+]
+
+export default function Home() {
+  return (
+    <div className="min-h-screen">
+      {/* Nav */}
+      <header className="sticky top-0 z-50 bg-white dark:bg-slate-900">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2 font-bold text-2xl tracking-tight">
+            <div className="h-8 w-8 rounded-full bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center text-white text-sm font-bold">
+              m
+            </div>
+            <span className="hidden sm:inline">RMS</span>
+          </div>
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600 dark:text-slate-300">
+            <a href="#features" className="hover:text-slate-900 dark:hover:text-white transition-colors">Features</a>
+            <a href="#solutions" className="hover:text-slate-900 dark:hover:text-white transition-colors">Solutions</a>
+            <a href="#pricing" className="hover:text-slate-900 dark:hover:text-white transition-colors">Pricing</a>
+            <a href="#resources" className="hover:text-slate-900 dark:hover:text-white transition-colors">Resources</a>
+          </nav>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/login"
+              className="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
+            >
+              Sign In
+            </Link>
+            <Link
+              href="/register"
+              className="inline-flex h-10 items-center justify-center rounded-full bg-gradient-to-r from-purple-600 to-purple-700 px-6 text-sm font-semibold text-white hover:from-purple-700 hover:to-purple-800 transition-all shadow-lg shadow-purple-600/20"
+            >
+              Sign Up
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-white to-slate-50 dark:from-slate-900 dark:to-slate-800">
+        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32 lg:px-8">
+          <div className="text-center">
+            <h1 className="text-5xl sm:text-6xl font-bold tracking-tight text-slate-900 dark:text-white mb-6">
+              Modern Restaurant Solutions,<br />
+              <span className="bg-gradient-to-r from-slate-900 via-slate-700 to-slate-900 dark:from-slate-100 dark:via-slate-200 dark:to-slate-100 bg-clip-text text-transparent">
+                Menu, Website, Orders
+              </span>
+            </h1>
+            <p className="text-xl text-slate-600 dark:text-slate-300 mb-2 max-w-2xl mx-auto">
+              Set up your digital menu, website, and online ordering in a day.
+            </p>
+            <p className="text-lg text-slate-600 dark:text-slate-400 mb-10 max-w-2xl mx-auto">
+              No tech skills needed. All for the cost of a coffee ☕
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Link
+                href="/register"
+                className="inline-flex h-12 items-center justify-center rounded-full bg-gradient-to-r from-purple-600 to-purple-700 px-8 text-base font-semibold text-white hover:from-purple-700 hover:to-purple-800 transition-all shadow-lg shadow-purple-600/20"
+              >
+                Try For Free
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Feature Cards Below Hero */}
+        <div className="mx-auto max-w-7xl px-4 pb-16 sm:pb-24 lg:px-8">
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              {
+                title: "Showcase Information",
+                desc: "This covers the mini-website feature, allowing restaurants to present all their essential information in one place.",
+              },
+              {
+                title: "Attract Customers",
+                desc: "Includes digital, QR code, and tablet menus, giving customers multiple ways to interact with your offerings.",
+              },
+              {
+                title: "Drive Sales",
+                desc: "This directly addresses the new online ordering and payment features, emphasizing the ability to convert interest.",
+              },
+            ].map((item, i) => (
+              <div key={i} className="border-l-4 border-purple-600 pl-6">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+                  {item.title}
+                </h3>
+                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Strip */}
+      <section className="border-b bg-muted/20">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+            {stats.map((s) => (
+              <div key={s.label} className="text-center">
+                <div className="text-2xl font-bold tracking-tight sm:text-3xl">{s.value}</div>
+                <div className="text-sm font-medium mt-0.5">{s.label}</div>
+                <div className="text-xs text-muted-foreground">{s.desc}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section id="features" className="border-b py-20 sm:py-28">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="text-center mb-14">
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Everything you need to run a restaurant</h2>
+            <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
+              Nine integrated modules that work together — from the moment a guest walks in
+              to the final GST invoice.
+            </p>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map((f, i) => {
+              const Icon = f.icon
+              return (
+                <div
+                  key={f.title}
+                  className="group relative rounded-lg border p-6 hover:shadow-md hover:border-foreground/20 transition-all duration-300"
+                >
+                  <div className="absolute inset-x-0 top-0 h-0.5 rounded-t-lg bg-gradient-to-r from-transparent via-primary/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100 text-purple-700 group-hover:bg-gradient-to-br group-hover:from-purple-600 group-hover:to-purple-700 group-hover:text-white transition-all duration-300">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="font-semibold mb-1.5">{f.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Roles */}
+      <section id="roles" className="border-b py-20 sm:py-28 bg-gradient-to-b from-blue-50/50 to-transparent dark:from-blue-950/10">
+        <RolesOnboarding />
+      </section>
+
+      {/* CTA */}
+      <section className="relative overflow-hidden py-24 sm:py-32">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent" />
+        <div className="mx-auto max-w-6xl px-4 text-center relative">
+          <div className="inline-flex items-center gap-1.5 rounded-full border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground mb-6">
+            <Sparkles className="h-3 w-3 text-primary" />
+            Free to get started
+          </div>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl mb-3">
+            Ready to simplify your operations?
+          </h2>
+          <p className="text-muted-foreground max-w-sm mx-auto mb-10 text-lg">
+            Set up in minutes. No credit card required. Your whole team will thank you.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link
+              href="/register"
+              className="inline-flex h-12 items-center justify-center rounded-full bg-gradient-to-r from-purple-600 to-purple-700 px-8 text-sm font-semibold text-white hover:from-purple-700 hover:to-purple-800 transition-all gap-2 shadow-lg shadow-purple-600/20"
+            >
+              Get Started Free
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <a
+              href="#features"
+              className="inline-flex h-12 items-center justify-center rounded-md border border-input bg-background px-8 text-sm font-medium hover:bg-accent transition-colors gap-2"
+            >
+              <Smartphone className="h-4 w-4" />
+              View Demo
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t py-10">
+        <div className="mx-auto max-w-6xl px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 font-semibold text-sm text-foreground">
+            <Bolt className="h-4 w-4 text-primary" />
+            RMS
+          </div>
+          <p>&copy; {new Date().getFullYear()} Restaurant Management System. Built for Indian restaurants.</p>
+          <div className="flex items-center gap-4">
+            <a href="#features" className="hover:text-foreground transition-colors">Features</a>
+            <a href="#roles" className="hover:text-foreground transition-colors">Roles</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  )
+}
