@@ -10,35 +10,49 @@ const roleRoutes: Record<string, string[]> = {
 }
 
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>()
-const RATE_LIMIT = 30
+// Only protect sensitive write endpoints from brute-force/abuse. A blanket
+// limit breaks the app's own legitimate polling (KDS polls every 1s, dashboards
+// every 15s) and page navigation.
+const RATE_LIMIT = 20
 const RATE_WINDOW = 10000
+const RATE_LIMITED_PATHS = ["/api/auth/callback/credentials", "/api/auth/signin", "/api/v1/auth/register", "/api/v1/payments"]
 
 function getRateLimitKey(req: NextRequest): string {
-  return req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown"
+  const fwd = req.headers.get("x-forwarded-for")
+  if (fwd) return fwd.split(",")[0].trim()
+  const real = req.headers.get("x-real-ip")
+  if (real) return real
+  return req.headers.get("authorization") || ""
 }
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
 
-  const clientIp = getRateLimitKey(req)
-  const now = Date.now()
-  const entry = rateLimitMap.get(clientIp)
-  if (entry && now < entry.resetAt) {
-    entry.count++
-    if (entry.count > RATE_LIMIT) {
-      return NextResponse.json(
-        { success: false, error: "Too many requests, please slow down" },
-        { status: 429, headers: { "Retry-After": "10" } }
-      )
-    }
-  } else {
-    rateLimitMap.set(clientIp, { count: 1, resetAt: now + RATE_WINDOW })
-  }
+  const isRateLimited =
+    req.method === "POST" &&
+    RATE_LIMITED_PATHS.some((p) => pathname.startsWith(p))
 
-  if (rateLimitMap.size > 10000) {
-    const cutoff = now - RATE_WINDOW * 2
-    for (const [key, val] of rateLimitMap) {
-      if (val.resetAt < cutoff) rateLimitMap.delete(key)
+  if (isRateLimited) {
+    const clientIp = getRateLimitKey(req)
+    const now = Date.now()
+    const entry = rateLimitMap.get(clientIp)
+    if (entry && now < entry.resetAt) {
+      entry.count++
+      if (entry.count > RATE_LIMIT) {
+        return NextResponse.json(
+          { success: false, error: "Too many requests, please slow down" },
+          { status: 429, headers: { "Retry-After": "10" } }
+        )
+      }
+    } else {
+      rateLimitMap.set(clientIp, { count: 1, resetAt: now + RATE_WINDOW })
+    }
+
+    if (rateLimitMap.size > 10000) {
+      const cutoff = now - RATE_WINDOW * 2
+      for (const [key, val] of rateLimitMap) {
+        if (val.resetAt < cutoff) rateLimitMap.delete(key)
+      }
     }
   }
 

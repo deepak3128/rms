@@ -205,12 +205,12 @@ export default function CashierPage() {
         return
       }
 
-      const stripe = (window as unknown as Record<string, unknown>).Stripe
-      if (!stripe) {
+      const StripeCtor = (window as unknown as { Stripe?: (key: string) => { confirmCardPayment: (clientSecret: string) => Promise<{ error?: { message?: string } }> } }).Stripe
+      if (!StripeCtor) {
         toast.error("Stripe.js not loaded")
         return
       }
-      const { error: stripeError } = await stripe(j.publishableKey).confirmCardPayment(j.clientSecret)
+      const { error: stripeError } = await StripeCtor(j.publishableKey as string).confirmCardPayment(j.clientSecret as string)
       if (stripeError) {
         toast.error(stripeError.message || "Stripe payment failed")
         return
