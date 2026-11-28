@@ -5,14 +5,7 @@ import { Lock, Mail } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 export function AuthLogo() {
-  return (
-    <div className="flex items-center gap-3">
-      <div className="flex h-11 w-11 items-center justify-center rounded-[13px] bg-[#B14A22] shadow-md">
-        <span className="block h-4 w-4 rounded-full border-[3px] border-white" />
-      </div>
-      <span className="font-display text-[22px] text-[#33261E]">Tandoori Flame</span>
-    </div>
-  )
+  return null
 }
 
 export function OrDivider({ compact = false }: { compact?: boolean }) {

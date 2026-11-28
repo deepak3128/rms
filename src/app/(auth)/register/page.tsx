@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { ChefHat, Crown, Eye, EyeOff, Receipt, Users, Utensils } from "lucide-react"
 import AuthShell from "@/components/features/AuthShell"
-import { AuthLogo, Lock, Mail, OrDivider, SocialButtons, TextField } from "@/components/features/AuthCardParts"
+import { Lock, Mail, OrDivider, SocialButtons, TextField } from "@/components/features/AuthCardParts"
 
 const roles = [
   { value: "owner", label: "Owner", icon: Crown, desc: "Full access to all modules" },
@@ -74,33 +74,22 @@ export default function RegisterPage() {
       ctaLabel="Already have an account?"
       ctaHref="/login"
     >
-      <div className="w-full max-w-[460px] rounded-[20px] bg-[#FDF8F1] px-7 py-5 shadow-[0_18px_50px_-24px_rgba(74,38,18,0.18)] sm:px-8 sm:py-4">
-        <AuthLogo />
-
-        <p className="mt-5 text-[13px] text-[#7A6F65]">
-          Already have an account?{" "}
-          <Link href="/login" className="font-semibold text-[#B4471F] hover:underline">
-            Sign in
-          </Link>
-        </p>
-
-        <div className="my-3 h-px bg-[#EEE6DC]" />
-
+      <div className="w-full max-w-[460px] rounded-[20px] bg-[#FDF8F1] px-7 py-5 shadow-[0_18px_50px_-24px_rgba(74,38,18,0.18)] sm:px-8 sm:py-5 md:max-h-[582px] md:overflow-y-auto no-scrollbar">
         <h2 className="font-display text-[28px] font-semibold leading-tight text-[#33261E]">Create your account</h2>
         <p className="mt-2 text-[14px] leading-relaxed text-[#7A6F65]">
           {getGreeting()}! Start managing orders, inventory, and your team — all in one place.
         </p>
 
-        <form onSubmit={onSubmit} className="mt-4">
+        <form onSubmit={onSubmit} method="post" className="mt-4">
           {error && (
             <div className="mb-5 rounded-xl border border-[#E9B7A6] bg-[#FEF2ED] p-3.5 text-[13px] text-[#A8431F]">
               {error}
             </div>
           )}
 
-          <div className="space-y-2">
+          <div className="space-y-3">
             <div>
-              <label htmlFor="name" className="mb-1 block text-[12px] font-semibold text-[#4A423B]">
+              <label htmlFor="name" className="mb-2 block text-[13px] font-semibold text-[#4A423B]">
                 Name
               </label>
               <input
@@ -109,7 +98,7 @@ export default function RegisterPage() {
                 type="text"
                 placeholder="Type your full name"
                 required
-                className="h-[40px] w-full rounded-xl border border-[#E9DFD3] bg-[#FAF6F0] px-4 text-[15px] text-[#2F2A26] outline-none transition placeholder:text-[#B4A99D] focus:border-[#B4512A] focus:bg-white focus:ring-4 focus:ring-[#B4512A]/10"
+                className="h-[44px] w-full rounded-xl border border-[#E9DFD3] bg-[#FAF6F0] px-4 text-[15px] text-[#2F2A26] outline-none transition placeholder:text-[#B4A99D] focus:border-[#B4512A] focus:bg-white focus:ring-4 focus:ring-[#B4512A]/10"
               />
             </div>
 
@@ -120,11 +109,10 @@ export default function RegisterPage() {
               placeholder="you@restaurant.com"
               autoComplete="email"
               icon={Mail}
-              compact
             />
 
             <div>
-              <label htmlFor="phone" className="mb-1 block text-[12px] font-semibold text-[#4A423B]">
+              <label htmlFor="phone" className="mb-2 block text-[13px] font-semibold text-[#4A423B]">
                 Phone
               </label>
               <input
@@ -134,7 +122,7 @@ export default function RegisterPage() {
                 placeholder="+91 9876543210"
                 autoComplete="tel"
                 required
-                className="h-[40px] w-full rounded-xl border border-[#E9DFD3] bg-[#FAF6F0] px-4 text-[15px] text-[#2F2A26] outline-none transition placeholder:text-[#B4A99D] focus:border-[#B4512A] focus:bg-white focus:ring-4 focus:ring-[#B4512A]/10"
+                className="h-[44px] w-full rounded-xl border border-[#E9DFD3] bg-[#FAF6F0] px-4 text-[15px] text-[#2F2A26] outline-none transition placeholder:text-[#B4A99D] focus:border-[#B4512A] focus:bg-white focus:ring-4 focus:ring-[#B4512A]/10"
               />
             </div>
 
@@ -160,7 +148,7 @@ export default function RegisterPage() {
             />
 
             <div>
-              <label className="mb-1 block text-[12px] font-semibold text-[#4A423B]">I am a</label>
+              <label className="mb-2 block text-[13px] font-semibold text-[#4A423B]">I am a</label>
               <div className="grid grid-cols-5 gap-1.5">
                 {roles.map((role) => {
                   const Icon = role.icon
@@ -198,6 +186,13 @@ export default function RegisterPage() {
             </button>
           </div>
         </form>
+
+        <p className="mt-4 text-center text-[13px] text-[#7A6F65]">
+          Already have an account?{" "}
+          <Link href="/login" className="font-semibold text-[#B4471F] hover:underline">
+            Sign in
+          </Link>
+        </p>
 
         <OrDivider compact />
         <SocialButtons compact />

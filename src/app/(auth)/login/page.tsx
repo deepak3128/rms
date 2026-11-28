@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Eye, EyeOff } from "lucide-react"
 import AuthShell from "@/components/features/AuthShell"
-import { AuthLogo, Lock, Mail, OrDivider, SocialButtons, TextField } from "@/components/features/AuthCardParts"
+import { Lock, Mail, OrDivider, SocialButtons, TextField } from "@/components/features/AuthCardParts"
 
 const roleRedirects: Record<string, string> = {
   owner: "/owner",
@@ -63,23 +63,12 @@ export default function LoginPage() {
       ctaHref="/register"
     >
       <div className="w-full max-w-[460px] rounded-[20px] bg-[#FDF8F1] px-7 py-5 shadow-[0_18px_50px_-24px_rgba(74,38,18,0.18)] sm:px-8 sm:py-5">
-        <AuthLogo />
-
-        <p className="mt-5 text-[13px] text-[#7A6F65]">
-          Don&apos;t have an account?{" "}
-          <Link href="/register" className="font-semibold text-[#B4471F] hover:underline">
-            Sign up
-          </Link>
-        </p>
-
-        <div className="my-4 h-px bg-[#EEE6DC]" />
-
         <h2 className="font-display text-[28px] font-semibold leading-tight text-[#33261E]">Welcome back</h2>
         <p className="mt-2 text-[14px] leading-relaxed text-[#7A6F65]">
           Sign in to manage orders, inventory, and your team — all in one place.
         </p>
 
-        <form onSubmit={onSubmit} className="mt-4">
+        <form onSubmit={onSubmit} method="post" className="mt-4">
           {error && (
             <div className="mb-5 rounded-xl border border-[#E9B7A6] bg-[#FEF2ED] p-3.5 text-[13px] text-[#A8431F]">
               {error}
@@ -132,6 +121,13 @@ export default function LoginPage() {
             </button>
           </div>
         </form>
+
+        <p className="mt-4 text-center text-[13px] text-[#7A6F65]">
+          Don&apos;t have an account?{" "}
+          <Link href="/register" className="font-semibold text-[#B4471F] hover:underline">
+            Sign up
+          </Link>
+        </p>
 
         <OrDivider />
         <SocialButtons />
