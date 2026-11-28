@@ -88,7 +88,7 @@ export async function middleware(req: NextRequest) {
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://js.stripe.com https://*.stripe.com",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://res.cloudinary.com https://*.stripe.com",
+      "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://*.stripe.com",
       "frame-src https://checkout.razorpay.com https://js.stripe.com https://*.stripe.com",
       "connect-src 'self' https://api.razorpay.com https://*.stripe.com",
       "font-src 'self'",
