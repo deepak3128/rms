@@ -23,13 +23,37 @@ export default function AuthShell({
 }: AuthShellProps) {
   return (
     <main className="relative h-[100dvh] w-full overflow-hidden bg-[#FDF4EA] text-[#2F2A26] md:h-screen">
-      {/* Organic S-curve divider + matching accent region */}
+      {/* Organic divider: primary curve + subtle offset accent, joining at the bottom */}
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <defs>
           <clipPath id="auth-wave" clipPathUnits="objectBoundingBox">
-            <path d="M0 0 H0.95 C1 0.1 1 0.22 0.95 0.34 C0.89 0.48 0.84 0.6 0.89 0.72 C0.93 0.82 0.94 0.88 0.91 0.94 C0.76 0.9 0.59 0.91 0.42 0.94 C0.28 0.96 0.14 0.9 0 0.82 Z" />
+            <path d="M0 0 H0.94 C0.97 0.12 0.98 0.24 0.95 0.36 C0.92 0.48 0.90 0.58 0.92 0.68 C0.95 0.78 0.96 0.86 0.93 0.94 C0.82 0.91 0.60 0.92 0.38 0.93 C0.23 0.93 0.10 0.88 0 0.80 Z" />
+          </clipPath>
+          <clipPath id="auth-edge" clipPathUnits="userSpaceOnUse">
+            <path d="M1000 0 H940 C970 120 980 240 950 360 C920 480 900 580 920 680 C950 780 960 860 930 940 L1000 1000 Z" />
           </clipPath>
         </defs>
+      </svg>
+
+      {/* Second curved layer, offset from the primary cut and merging near the bottom */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0 hidden h-full w-full md:block md:w-[64%]"
+        viewBox="0 0 1000 1000"
+        preserveAspectRatio="none"
+      >
+        <defs>
+          <linearGradient id="tf-accent" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#C65A2A" />
+            <stop offset="100%" stopColor="#F0B489" />
+          </linearGradient>
+        </defs>
+        <path
+          clipPath="url(#auth-edge)"
+          d="M954 0 C984 120 994 240 954 360 C924 480 904 580 924 680 C954 780 964 860 934 940 C960 860 950 780 920 680 C900 580 920 480 950 360 C990 240 980 120 940 0 Z"
+          fill="url(#tf-accent)"
+          opacity="0.38"
+        />
       </svg>
 
       {/* Subtle food-themed line art around the card (behind the form) */}
@@ -161,7 +185,7 @@ export default function AuthShell({
           </linearGradient>
         </defs>
         <path
-          d="M0 66 C120 66 210 120 320 182 C430 210 700 202 1060 202 C1350 202 1580 210 1816 210 V266 H0 Z"
+          d="M0 66 C120 66 210 120 320 182 C360 202 390 208 430 210 H1816 V266 H0 Z"
           fill="url(#tf-peach)"
           opacity="0.85"
         />
@@ -171,7 +195,7 @@ export default function AuthShell({
           style={{ filter: "drop-shadow(0 6px 10px rgba(90,35,15,0.18))" }}
         />
         <path
-          d="M0 90 C120 90 210 150 320 195 C430 208 700 202 1060 202 C1380 202 1600 204 1816 200 V266 H0 Z"
+          d="M0 90 C120 90 210 150 320 195 C360 207 390 210 430 210 H1816 V266 H0 Z"
           fill="url(#tf-cream)"
         />
       </svg>
